@@ -1,14 +1,14 @@
 """Original 136 BPM hard phonk / rave beat. Usage: python3 make_beat.py out.wav
-Bars: 0-2 build | 3-18 drop A | 19 break | 20-27 drop B | 28-29 break | 30-35 final | 36 end hit"""
+Two quiet bars for the narrator, then bars: 0-2 build | 3-18 drop A | 19 break | 20-27 drop B | 28-29 break | 30-35 final | 36 end hit"""
 import sys, wave
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve, lfilter
-SR=44100; BEAT=60/136; BAR=4*BEAT; NB=37
-N=int((NB*BAR+1.2)*SR); rng=np.random.default_rng(7)
+SR=44100; BEAT=60/136; BAR=4*BEAT; NB=37; OFF=2*BAR   # OFF: narrator lead-in
+N=int((NB*BAR+OFF+1.2)*SR); rng=np.random.default_rng(7)
 hz=lambda m:440*2**((m-69)/12)
 def filt(x,f,kind,o=2): return sosfilt(butter(o,f,kind,fs=SR,output='sos'),x)
 def add(buf,x,t,g=1.):
-    i=int(round(t*SR)); n=min(len(x),N-i)
+    i=int(round((t+OFF)*SR)); n=min(len(x),N-i)
     if n>0: buf[i:i+n]+=x[:n]*g
 def tt(d): return np.arange(int(d*SR))/SR
 noise=lambda t:rng.normal(size=len(t))
@@ -92,6 +92,9 @@ for b in range(36):
     add(B['pad'],filt(p,2600 if on(b) else 1100,'low')*env,T,.040 if on(b) else .05)
 E1_=A+E1;E2_=A+E2
 for s,l,m in A: add(B['bell'],box(m+12),s*BEAT,.34)
+for s,l,m in A[:8]: add(B['bell'],box(m+12),(s-8)*BEAT,.30)
+for q in range(8): add(B['kick'],filt(kick,200,'low'),(q-8)*BEAT,.45)
+t=tt(2*BAR);add(B['pad'],filt(sum(2*((hz(m-12)*d*t)%1)-1 for m in CH[0] for d in(.994,1.007)),900,'low')*np.minimum(1,t/.4)*np.minimum(1,(t[-1]-t)/.05),-2*BAR,.05)
 for k,b in enumerate((3,7,11,15,20,24,30)):
     notes=E1_ if k%2==0 and b!=30 else E2_
     glide(notes,b*BAR,.34 if b>=7 else .22,2.6 if b<20 else 3.6)
@@ -114,11 +117,11 @@ for b in(3,7,11,15,20,24,30,34): add(B['fx'],crash,b*BAR,.30)
 for b in(19,28): add(B['fx'],boom,b*BAR,.6)
 K(36*BAR);add(B['fx'],boom,36*BAR,.9);add(B['fx'],crash,36*BAR,.4);add(B['bell'],bell(79,.6),36*BAR,.5)
 g=np.ones(N);                                                   # hard gap right before each drop
-for b in(3,20,30): i=int((b*BAR-.5*BEAT)*SR);j=int(b*BAR*SR);g[i:j]=0
+for b in(3,20,30): i=int((b*BAR-.5*BEAT+OFF)*SR);j=int((b*BAR+OFF)*SR);g[i:j]=0
 # ---- mix
 sc=np.ones(N);x=tt(BEAT*.6)
 for k in kicks:
-    i=int(round(k*SR));n=min(len(x),N-i);sc[i:i+n]=np.minimum(sc[i:i+n],np.clip((x[:n]-.02)/.13,0,1)**1.2)
+    i=int(round((k+OFF)*SR));n=min(len(x),N-i);sc[i:i+n]=np.minimum(sc[i:i+n],np.clip((x[:n]-.02)/.13,0,1)**1.2)
 for k in('bass','pad'): B[k]*=sc
 B['lead']*=.55+.45*sc;B['bell']*=.75+.25*sc
 t=tt(1.2);out=[];wet=B['lead']*.35+B['bell']*.6+B['pad']*.4+B['drums']*.10

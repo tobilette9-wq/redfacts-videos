@@ -22,7 +22,7 @@ function lead(c,x,y,w,h){rr(c,x,y,w,h,10,lg(c,x,y,x+w,y+h,'#8a97a3','#56626e','#
 function book(c,x,y,s,g){at(c,x,y,s,()=>{rr(c,-190,-245,392,496,8,'#efe0b4',INK,6);rr(c,-200,-250,390,496,[6,18,18,6],lg(c,-200,-250,190,250,'#4a3324','#6d4a30','#2c1b10'),INK,7);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(-196,-246,40,488);rr(c,-105,-160,240,170,6,'#f0e2b8',INK,4);txt(c,'M. CURIE',15,-105,60,'#3a2412');txt(c,'NOTES',15,-42,46,'#6b4a2a')});glow(c,x,y,620*s,'rgba(110,255,60,.6)',g)}
 
 // ---- photo hook
-sc(0,(c,u,t,T)=>{photo(c,1.62+.16*eo(u),294,202,0,0,lerp(-.035,.006,eo(t/.7)));if(t<.4){c.fillStyle=`rgba(255,255,255,${.95*(1-t/.4)})`;c.fillRect(0,0,W,H)}sway(c,T)});
+sc(0,(c,u,t,T)=>{photo(c,1.62+.16*eo(u),294,202,0,0,lerp(-.035,.006,eo(t/.7)));if(t<.2){c.fillStyle=`rgba(255,255,255,${.95*(1-t/.2)})`;c.fillRect(0,0,W,H)}sway(c,T)});
 sc(1,(c,u,t,T)=>{seq(t,[2.5,(k)=>photo(c,3.5,lerp(120,470,eio(k)),238,0,0,-.012)],[1.5,(k)=>photo(c,lerp(2.3,1.84,eo(k*1.6)),294,202,0)]);sway(c,T)});
 sc(2,(c,u,t,T)=>{const k=eio(u*1.5);photo(c,Math.exp(lerp(Math.log(1.84),Math.log(8.4),k))+.5*u,lerp(294,192,eio(u*2)),lerp(202,240,eio(u*2)),k,cl(u*2.2-1.1)*(.8+.2*Math.sin(t*20)),Math.sin(u*3)*.012)});
 // ---- drop
@@ -87,16 +87,19 @@ sc(35,(c,u,t,T)=>seq(t,[1.5,(k,t)=>{bg(c,'labD',BG.labdark,8,1.05+.05*k);dolly(c
  [2.5,(k,t)=>{bg(c,'labD',BG.labdark,8,1.1);const v=cl(.2+.72*back(t/.3)+.05*Math.sin(T*70));dolly(c,k,T,()=>{desk(c,980,'#3a2414');geiger(c,540+Math.sin(t*85)*5*v,590,1.2,Math.min(.97,v));},1,1.12,540,640);glow(c,540,600,900,'rgba(120,255,60,.4)',beatHit(t))}]));
 sc(36,(c,u,t,T)=>{const k=eio(t/1.35);photo(c,Math.exp(lerp(Math.log(8.4),Math.log(1.7),k)),lerp(192,294,k),lerp(240,202,k),1-.35*k,1+.3*Math.sin(t*9),lerp(.02,-.006,k));motes(c,T,50,'#c9ff8a',5)});
 const CAP=[ // start bar, length in bars, text, y, word times in beats
-[0,1,'In *1927*, 29 scientists|posed for one photo.'],[1,1,'*17* of them|won a *Nobel Prize*.'],[2,1,'Only one|^*won ^two.*'],
+
 [3,1,'^~Marie ^Curie.~'],[4,1,'Her work was|^!killing!|her.',1130,[0,.4,.8,1.5,3]],[5,1,'Born in *Warsaw*.'],[6,2,'Women could not|enter !university.!'],[8,1,'So she studied|in *secret*.'],[9,2,'In *1891*, she left|for *Paris*.'],
 [11,1,'With Pierre Curie, she|hunted the *unknown*.'],[12,1,'Their lab was|a !leaking! shed.'],[13,1,'They found|*two new elements*.'],[14,1,'Crush. Boil. *Repeat.*',1340,[0,1,2]],[15,1,'A tonne of rock for|a pinch of ~radium~.'],
 [16,2,'At night,|it ~glowed~.'],[18,1,'She carried it|in her *pocket*.'],[19,1,'The Nobel committee|nearly !skipped! her.'],[20,1,'Pierre *protested*.'],[21,1,'First female winner|^*ever.*'],[22,2,'In 1906, a wagon|!killed! Pierre.'],
 [24,1,'She took over|his *professorship*.'],[25,1,'Then she won|*again*.',1290,[0,.3,.6,1]],[26,1,'In World War I, she built|*X-ray trucks*.'],[27,1,'Over *a million*|soldiers were scanned.'],[28,2,'But the glow|had a !price.!'],
 [30,2,'Her bone marrow|!stopped! making blood.'],[32,2,'She died in 1934,|at !66.!'],[34,1,'Her notebooks are kept|in *lead boxes*.'],[35,1.0,'They are|^!still!|~radioactive.~',1200,[0,.4,1,1.5]]];
-const DUR=36*BAR+1.75,NF=Math.round(DUR*FPS);
+// narrated intro: 5 real bars carry the first 3 story bars; word times (s) follow audio/voice_spartan.mp3
+const LEAD=2*BAR,VO=[[0,3.78,'In *1927*, 29 scientists|posed for one photo.',[.06,.26,1.42,1.88,2.48,2.88,3.10,3.32]],[3.78,6.1,'*17* of them|won a *Nobel Prize*.',[3.80,4.40,4.50,4.72,4.92,5.00,5.36]],[6.1,8.55,'Only one|^*won ^two.*',[6.17,6.46,7.24,7.54]]];
+const warp=x=>{const a=[0,2,3.5,5],k=x/BAR;for(let i=0;i<3;i++)if(k<a[i+1])return(i+(k-a[i])/(a[i+1]-a[i]))*BAR;return x-LEAD};
+const DUR=36*BAR+1.75,NF=Math.round((DUR+LEAD)*FPS);
 let cv,cx,small;
 async function init(){const f=new FontFace('BC','url(font.woff2)');document.fonts.add(await f.load());PH=new Image();PH.src='photo.jpg';await PH.decode();cv=mk(W,H);cx=cv.getContext('2d');small=mk(270,480);document.body.append(cv);return NF}
-function frame(n){const T=n/FPS+1e-4,c=cx;let i=S.length-1;while(S[i][0]*BAR>T)i--;const t0=S[i][0]*BAR,d=(i+1<S.length?S[i+1][0]*BAR:DUR)-t0,t=T-t0,b=S[i][0];
+function frame(n){const real=n/FPS+1e-4,T=warp(real),c=cx;let i=S.length-1;while(S[i][0]*BAR>T)i--;const t0=S[i][0]*BAR,d=(i+1<S.length?S[i+1][0]*BAR:DUR)-t0,t=T-t0,b=S[i][0];
  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.filter='none';c.fillStyle='#000';c.fillRect(0,0,W,H);
  const drop=(b>=3&&b<19)||(b>=20&&b<28)||(b>=30&&b<36),ph=(T%(BAR/4)),pulse=drop?.022*Math.exp(-ph*11):0,hit=[3,4,20,30].includes(b)?Math.exp(-t*9):0;
  c.save();c.translate(W/2+Math.sin(t*90)*14*hit,H/2+Math.cos(t*77)*14*hit);c.scale(1+pulse+.08*hit,1+pulse+.08*hit);c.translate(-W/2,-H/2);S[i][1](c,t/d,t,T);c.restore();
@@ -105,5 +108,6 @@ function frame(n){const T=n/FPS+1e-4,c=cx;let i=S.length-1;while(S[i][0]*BAR>T)i
  c.fillStyle=lg(c,0,1080,0,H,'rgba(8,3,1,0)','rgba(8,3,1,.62)','rgba(8,3,1,.82)');c.fillRect(0,1080,W,H-1080);
  const v=c.createRadialGradient(540,860,620,540,900,1230);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=v;c.fillRect(0,0,W,H);
  if(b>0&&t<.13&&b!=1&&b!=2){c.fillStyle=`rgba(255,248,225,${(hit?.85:[5,8,11,16,19,24,28,32,34].includes(b)?.55:0)*(1-t/.13)})`;c.fillRect(0,0,W,H)}
- for(const q of CAP)if(T>=q[0]*BAR&&T<(q[0]+q[1])*BAR)caption(c,q[2],T-q[0]*BAR+(q[0]==0?.12:0),q[1]*BAR,q[3]||1290,q[4]&&q[4].map(b=>b*BT));
+ for(const q of VO)if(real>=q[0]&&real<q[1])caption(c,q[2],real-q[0],q[1]-q[0],1290,q[3].map(x=>x-q[0]));
+ for(const q of CAP)if(T>=q[0]*BAR&&T<(q[0]+q[1])*BAR)caption(c,q[2],T-q[0]*BAR,q[1]*BAR,q[3]||1290,q[4]&&q[4].map(b=>b*BT));
 }
