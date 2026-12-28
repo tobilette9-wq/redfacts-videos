@@ -1,0 +1,3 @@
+# prev.sh dir cols frames...
+d=$1;c=$2;shift 2;rm -rf $d;npx esbuild main.js --bundle --format=esm --outfile=b.js --log-level=error || exit 1
+h=$(( ($#+1)/2 )); timeout 100 node render.js $d 1 ${@:1:$h} & timeout 100 node render.js $d 1 ${@:$((h+1))} & wait; python3 sheet.py $d $c
